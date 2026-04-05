@@ -1,0 +1,10 @@
+absl-py
+brax
+chex
+flax
+jax
+jaxlib
+mujoco
+numpy
+optax
+orbax-checkpoint

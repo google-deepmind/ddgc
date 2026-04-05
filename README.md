@@ -1,30 +1,65 @@
-# ddgc
+# DDGC: Dense and Diverse Goal Coverage
 
-TODO(b/486695910): Add a description for your new project, explain what is
-being released here, etc... Additional, the following sections are normally
-expected for all releases. Feel free to add additional sections if appropriate
-for your project.
+Code for training and evaluating RL agents on multi-goal, non-goal-conditioned,
+continuing environments built on [Brax](https://github.com/google/brax).
+
+## Environments
+
+Four environments with sparse binary rewards (+1 at goal, 0 otherwise) and no
+goal information in observations:
+
+| Environment | Obs Dim | Action Dim | Goals | Threshold |
+|---|---|---|---|---|
+| `ant` | 27 | 8 | 10 | 0.2 m |
+| `reacher` | 6 | 2 | 10 | 0.01 m |
+| `pusher` | 20 | 7 | 5 | 0.03 m |
+| `half_cheetah` | 17 | 6 | 6 | 0.15 m |
+
+## Agents
+
+| Agent | Directory | Description |
+|---|---|---|
+| **SAC** | `agents/sac/` | Soft Actor-Critic with automatic entropy tuning |
+| **SAC+PC** | `agents/sac_pc/` | SAC + SimHash pseudo-count intrinsic reward |
+| **SMM** | `agents/smm/` | State Marginal Matching via fictitious play |
+| **DDGC** | `agents/ddgc/` | RND exploration → iterative policy mixture via Fitted AC |
+| **GFlowNet** | `agents/gflownet/` | Trajectory balance + critic Q-value maximization |
 
 ## Installation
 
-Write instructions for how the user should install your code. The instructions
-should ideally be valid when copy-pasted. You can combine this with the Usage
-section if there's no separate installation step.
+```bash
+pip install jax jaxlib brax flax optax orbax-checkpoint absl-py numpy
+```
 
 ## Usage
 
-Write example usage of your code. The instructions should ideally be valid when
-copy-pasted, and will be used by your technical reviewer to verify that your
-package functions correctly.
+Each agent has a `run.sh` script. Example:
+
+```bash
+# Train DDGC agent on Ant environment
+bash agents/ddgc/run.sh --env_name=ant --total_env_steps=5000000 --seed=0
+
+# Train SAC agent on Reacher environment
+bash agents/sac/run.sh --env_name=reacher --total_env_steps=1000000 --seed=0
+```
+
+All agents accept these common flags:
+
+| Flag | Default | Description |
+|---|---|---|
+| `--env_name` | `ant` | Environment: ant, reacher, pusher, half_cheetah |
+| `--seed` | `0` | Random seed |
+| `--total_env_steps` | `5000000` | Total environment steps |
+| `--num_envs` | `64` | Parallel environment count |
+| `--episode_length` | `500` | Episode length |
+| `--checkpoint_dir` | `''` | Directory for checkpoints |
 
 ## Citing this work
 
-Add citation details here, usually a pastable BibTeX snippet:
-
 ```
-@article{publicationname,
-      title={Publication Name},
-      author={Author One and Author Two and Author Three},
+@article{ddgc2026,
+      title={DDGC: Dense and Diverse Goal Coverage},
+      author={Sagalpreet Singh and Rishi Saket and Aravindan Raghuveer},
       year={2026},
 }
 ```
